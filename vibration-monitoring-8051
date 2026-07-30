@@ -1,0 +1,57 @@
+#include <reg51.h>
+
+#define SENSOR P1
+
+void UART_Init()
+{
+    TMOD = 0x20;
+    TH1  = 0xFD;
+    SCON = 0x50;
+    TR1  = 1;
+}
+
+void UART_Send(unsigned char value)
+{
+    SBUF = value;
+    while(TI == 0);
+    TI = 0;
+}
+
+void UART_Send_Number(unsigned char num)
+{
+    unsigned char h, t, o;
+
+    h = num / 100;
+    t = (num % 100) / 10;
+    o = num % 10;
+
+    UART_Send(h + '0');
+    UART_Send(t + '0');
+    UART_Send(o + '0');
+
+    UART_Send('\r');
+    UART_Send('\n');
+}
+
+void delay()
+{
+    int i, j;
+    for(i = 0; i < 100; i++)
+        for(j = 0; j < 1275; j++);
+}
+
+void main()
+{
+    unsigned char data;
+
+    P1 = 0xFF;
+
+    UART_Init();
+
+    while(1)
+    {
+        data = SENSOR;
+        UART_Send_Number(data);
+        delay();
+    }
+}
